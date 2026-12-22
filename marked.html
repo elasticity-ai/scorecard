@@ -7,9 +7,202 @@
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <title>Elasticity’s RSI Disclosure Scorecard</title>
-<meta name="description" content="Frontier AI companies scored against the eight data asks in How to Measure RSI, with the evidence behind every score.">
+<meta name="description" content="Scored over eight data asks for frontier AI companies in How to Measure RSI, with the evidence behind every score.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/style.css">
+<style>
+/* Elasticity's RSI Disclosure Scorecard: the site's stylesheet (copied to website/assets/style.css).
+   One page: the scorecard table on the left, the evidence for the selected ask on the right.
+   Dark follows the reader's system setting; <html data-theme="light|dark"> overrides it. */
+
+/* Type: Source Sans 3, the brief's sans, bundled in assets/fonts (SIL Open Font License) */
+@font-face { font-family: "Source Sans 3"; src: url("assets/fonts/SourceSans3-Regular.otf") format("opentype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Source Sans 3"; src: url("assets/fonts/SourceSans3-RegularIt.otf") format("opentype"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Source Sans 3"; src: url("assets/fonts/SourceSans3-Semibold.otf") format("opentype"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Source Sans 3"; src: url("assets/fonts/SourceSans3-Bold.otf") format("opentype"); font-weight: 700; font-style: normal; font-display: swap; }
+
+:root {
+  --ink: #1b1c1e;
+  --bg: #ffffff;
+  --rule: #e4e5e8;
+  --rule-2: #c9ccd2;
+  --accent: #1f4fa0;          /* the brief's cobalt: links, and the filled part of circles and dots */
+  --accent-fill: #1f4fa0;
+  --sel: #f1f4fa;
+  --hover: #f7f8fb;
+  --hl: #ffec8a;               /* highlighter yellow behind the totals */
+  --rsi-pie-gap: var(--bg);
+  --sans: "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  /* Three text sizes: the page title, each ask's title in the evidence pane, and everything else */
+  --fs: 17px;
+  --fs-h1: 28px;
+  --fs-h2: 22px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ink: #e9e9ea; --bg: #17181a;
+    --rule: #2c2e32; --rule-2: #45484e; --accent: #9db6e8; --accent-fill: #6f93d8;
+    --sel: #1f2633; --hover: #1c2029; --hl: #5c4c10; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --ink: #e9e9ea; --bg: #17181a;
+  --rule: #2c2e32; --rule-2: #45484e; --accent: #9db6e8; --accent-fill: #6f93d8;
+  --sel: #1f2633; --hover: #1c2029; --hl: #5c4c10; color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+/* One text color (--ink), and links in --accent. Every element inherits the body's size unless it is
+   one of the two headings. */
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 var(--fs)/1.45 var(--sans); }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+a:hover { text-decoration-color: currentColor; }
+cite { font-style: italic; }
+b, strong { font-weight: 600; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.rsi-logo { width: 1em; height: 1em; flex: none; fill: currentColor; vertical-align: -0.12em; }
+.rsi-pie { width: 16px; height: 16px; flex: none; color: var(--accent-fill); overflow: visible; }
+.rsi-pie--q0 { color: var(--rule-2); }
+[hidden] { display: none !important; }
+
+.sc-page { max-width: 1440px; margin: 0 auto; padding: 20px 40px 44px; }
+
+/* Masthead -------------------------------------------------------------------------------------- */
+.sc-head { padding-bottom: 10px; margin-bottom: 12px; border-bottom: 2px solid var(--ink); }
+.sc-head h1 { margin: 0; font-size: var(--fs-h1); line-height: 1.15; font-weight: 600; }
+.sc-sub { margin: 4px 0 0; }
+.sc-meta { display: flex; flex-wrap: wrap; gap: 8px 40px; margin: 10px 0 0; }
+.sc-meta dt { font-weight: 600; line-height: 1.3; }
+.sc-meta dd { margin: 0; line-height: 1.3; }
+
+/* Layout: table left, evidence right ------------------------------------------------------------ */
+.sc-layout { display: grid; grid-template-columns: minmax(540px, 1fr) minmax(0, 1.1fr); gap: 0 52px; align-items: start; }
+
+/* Scorecard table --------------------------------------------------------------------------------- */
+.sc-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.sc-table :where(th, td) { padding: 0; font-weight: inherit; text-align: left; vertical-align: top; }
+.sc-col-lab { width: 14%; }
+.sc-table thead th { padding: 0 6px 8px; border-bottom: 1.5px solid var(--ink); vertical-align: bottom; line-height: 1.25; }
+.sc-th-ask { padding-left: 10px !important; font-weight: 600; }
+/* Company columns: logos in one row at the top, names under them (Google DeepMind takes two lines) */
+.sc-table thead .sc-th-lab { text-align: center; vertical-align: top; }
+.sc-th-lab .rsi-logo { display: block; width: 19px; height: 19px; margin: 0 auto 4px; color: var(--ink); }
+.sc-labname { display: block; font-weight: 600; line-height: 1.15; }
+.sc-total th, .sc-total td { padding: 6px 6px; border-bottom: 1px solid var(--rule-2); vertical-align: middle; font-weight: 600; }
+.sc-total th { padding-left: 10px; }
+.sc-total td { text-align: center; }
+.sc-total-num { display: inline-block; padding: 1px 8px; border-radius: 3px; background: var(--hl); font-size: var(--fs-h2); line-height: 1.2; }   /* the totals: pane heading size, highlighted */
+.sc-group th { padding: 10px 6px 2px 10px; font-weight: 600; }
+.sc-row th, .sc-row td { border-bottom: 1px solid var(--rule); vertical-align: middle; transition: background-color .12s ease; }
+.sc-ask { padding: 8px 8px 8px 10px; box-shadow: inset 3px 0 0 transparent; }
+.sc-ask-in { display: flex; align-items: baseline; gap: 9px; }
+.sc-ask-link { color: var(--ink); text-decoration: none; }
+.sc-ask-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+.sc-n { flex: none; width: 1.1em; }
+.sc-t { line-height: 1.25; }
+.sc-cell { padding: 8px 4px; text-align: center; }
+.sc-score { display: inline-flex; align-items: center; gap: 6px; }
+
+/* The selected ask, and rows that can be selected */
+.sc-explorer .sc-row { cursor: pointer; }
+.sc-explorer .sc-row:hover th, .sc-explorer .sc-row:hover td { background: var(--hover); }
+.sc-row.is-current th, .sc-row.is-current td { background: var(--sel); }
+.sc-row.is-current .sc-ask { box-shadow: inset 3px 0 0 var(--accent); }
+
+/* Data-point dots: full, half or empty. Hovering names the data point (site.js shows .sc-tip). */
+.sc-dot { position: relative; display: inline-block; flex: none; width: 11px; height: 11px; border-radius: 50%; border: 1.6px solid var(--accent-fill); }
+.sc-dot[data-tip] { cursor: help; }
+.sc-dot[data-tip]::before { content: ""; position: absolute; inset: -4px; }
+.sc-dot--full { background: var(--accent-fill); }
+.sc-dot--partial { background: linear-gradient(90deg, var(--accent-fill) 50%, transparent 50%); }
+.sc-dot--missing { border-color: var(--rule-2); }
+
+/* Key under the table */
+.sc-key { margin-top: 14px; }
+.sc-key p { display: grid; grid-template-columns: 5.6em minmax(0, 1fr); align-items: baseline; margin: 0 0 5px; }
+.sc-key-h { font-weight: 600; }
+.sc-key-items { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 12px; }
+.sc-key-item { display: inline-flex; align-items: center; gap: 6px; }
+.sc-key .rsi-pie { width: 14px; height: 14px; }
+
+/* Evidence pane ---------------------------------------------------------------------------------- */
+.sc-explorer .sc-pane { position: sticky; top: 18px; max-height: calc(100vh - 36px); overflow-y: auto; overscroll-behavior: contain; padding-right: 6px; }
+.sc-detail + .sc-detail { margin-top: 40px; padding-top: 22px; border-top: 2px solid var(--ink); }
+.sc-explorer .sc-detail + .sc-detail { margin-top: 0; padding-top: 0; border-top: 0; }
+/* The brief's section (name and why it matters), then the ask's number, title and request */
+.sc-group-h { margin: 0 0 6px; font-size: var(--fs-h2); line-height: 1.2; font-weight: 600; }
+.sc-detail > p { margin: 0; }
+.sc-detail > .sc-why { margin-bottom: 18px; }
+.sc-ask-h { margin: 0 0 4px; font-size: inherit; line-height: 1.3; font-weight: 600; }
+.sc-detail > .sc-request { margin-bottom: 12px; }
+.sc-scores { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 18px; margin: 0; padding: 9px 0 10px; border-top: 1px solid var(--rule-2); border-bottom: 1px solid var(--rule-2); }
+.sc-scores-name { display: flex; align-items: center; gap: 6px; font-weight: 600; line-height: 1.3; }
+.sc-scores-name .rsi-logo { width: 15px; height: 15px; }
+.sc-scores-val { display: flex; align-items: center; gap: 11px; margin-top: 3px; }
+.sc-scores-dots { display: flex; align-items: center; gap: 7px; }
+.sc-scores-dots .sc-dot { width: 12px; height: 12px; }
+
+/* The data-point name shown on hovering a dot */
+.sc-tip { position: fixed; z-index: 20; max-width: 420px; padding: 3px 9px 4px; border: 1px solid var(--rule-2); border-radius: 3px; background: var(--bg); line-height: 1.35; pointer-events: none; box-shadow: 0 2px 6px rgba(0, 0, 0, .12); }
+.sc-dp { padding: 12px 0 10px; border-bottom: 1px solid var(--rule); }
+.sc-dp h4 { margin: 0 0 8px; font-size: inherit; line-height: 1.3; font-weight: 600; }
+.sc-cos { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.sc-co { display: grid; grid-template-columns: 12px 160px minmax(0, 1fr); gap: 0 10px; align-items: start; }
+.sc-co > .sc-dot { margin-top: 6px; }
+.sc-co-name { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+.sc-co-name .rsi-logo { width: 14px; height: 14px; }
+.sc-ev { margin: 0; }
+.sc-ev + .sc-ev { margin-top: 3px; }
+.sc-src { white-space: nowrap; }
+.sc-partly { margin: 3px 0 0; }
+
+/* Footer */
+
+/* Short screens (e.g. 1280 x 800): a tighter masthead and rows, so all eight asks still fit */
+@media (min-width: 1200px) and (max-height: 760px) {
+  .sc-page { padding-top: 14px; }
+  .sc-head { padding-bottom: 8px; margin-bottom: 8px; }
+  .sc-ask, .sc-cell { padding-top: 6px; padding-bottom: 6px; }
+  .sc-group th { padding-top: 7px; }
+  .sc-th-lab .rsi-logo { margin-bottom: 2px; }
+  .sc-table thead th { padding-bottom: 6px; }
+}
+
+@media (min-width: 1200px) and (max-height: 700px) {
+  .sc-ask, .sc-cell { padding-top: 5px; padding-bottom: 5px; }
+  .sc-group th { padding-top: 5px; }
+  .sc-total th, .sc-total td { padding-top: 3px; padding-bottom: 3px; }
+}
+
+/* Narrower screens: the evidence goes under the table ------------------------------------------- */
+@media (max-width: 1199px) {
+  .sc-layout { grid-template-columns: minmax(0, 1fr); }
+  .sc-explorer .sc-pane { position: static; max-height: none; overflow: visible; padding-right: 0; margin-top: 28px; padding-top: 18px; border-top: 2px solid var(--ink); }
+}
+@media (max-width: 640px) {
+  :root { --fs: 16px; --fs-h1: 24px; --fs-h2: 20px; }
+  .sc-page { padding: 22px 16px 32px; }
+  .sc-col-lab { width: 19%; }
+  .sc-labname { display: none; }
+  .sc-n { width: auto; }
+  .sc-ask { padding-left: 8px; }
+  .sc-cell { padding: 8px 2px; }
+  .sc-score { gap: 4px; }
+  .sc-scores { grid-template-columns: minmax(0, 1fr); gap: 5px; }
+  .sc-scores-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .sc-scores-val { margin-top: 0; }
+  .sc-co { grid-template-columns: 12px minmax(0, 1fr); }
+  .sc-co-body { grid-column: 2; }
+}
+
+/* Print: every ask's evidence, one after another */
+@media print {
+  .sc-explorer .sc-pane { position: static; max-height: none; overflow: visible; }
+  .sc-layout { grid-template-columns: minmax(0, 1fr); }
+  .sc-detail { break-inside: avoid-page; }
+}
+</style>
 <style>mark.ai{background:#a9d0ff;color:#111;padding:0 .15em}.ai-note{padding:.5em 1em;background:#a9d0ff;color:#111}</style>
 </head>
 <body>
@@ -19,16 +212,16 @@
 <main class="sc-page">
 <header class="sc-head">
 <h1>Elasticity’s RSI Disclosure Scorecard</h1>
-<p class="sc-sub"><mark class="ai">Frontier AI companies scored against the eight data asks in </mark><a href="https://elasticity.institute/how-to-measure-rsi.pdf" target="_blank" rel="noopener"><cite>How to Measure RSI</cite></a></p>
-<p class="sc-meta"><mark class="ai">Disclosures published</mark> 19 June to 19 December 2026 &#183; <mark class="ai">Updated</mark> 19 December 2026 &#183; <mark class="ai">Draft for comment</mark></p>
+<p class="sc-sub">Scored over eight data asks for frontier AI companies in <a href="https://elasticity.institute/how-to-measure-rsi.pdf" target="_blank" rel="noopener"><cite>How to Measure RSI</cite></a></p>
+<dl class="sc-meta"><div><dt>Authors</dt><dd>Elasticity Institute</dd></div><div><dt>Updated</dt><dd>December 22, 2026</dd></div><div><dt>Original copy</dt><dd><a href="https://elasticity.institute/how-to-measure-rsi.pdf" target="_blank" rel="noopener">September 23, 2026</a></dd></div></dl>
 </header>
 <div class="sc-layout">
 <div class="sc-left">
 <table class="sc-table" id="scorecard">
 <caption class="sr">Score for each data ask and company, in quarter points (1 all the requested data public, 0.75 most of it, 0.5 about half, 0.25 a fragment, 0 nothing that qualifies). Select an ask to see its evidence.</caption>
 <colgroup><col class="sc-col-ask"><col class="sc-col-lab"><col class="sc-col-lab"><col class="sc-col-lab"></colgroup>
-<thead><tr><th scope="col" class="sc-th-ask">Data ask<span class="sc-th-hint"><mark class="ai">Select a row to see its evidence</mark></span></th><th scope="col" class="sc-th-lab"><svg class="rsi-logo" aria-hidden="true" focusable="false"><use href="#rsi-logo-anthropic"></use></svg><span class="sc-labname">Anthropic</span></th><th scope="col" class="sc-th-lab"><svg class="rsi-logo" aria-hidden="true" focusable="false"><use href="#rsi-logo-openai"></use></svg><span class="sc-labname">OpenAI</span></th><th scope="col" class="sc-th-lab"><svg class="rsi-logo" aria-hidden="true" focusable="false"><use href="#rsi-logo-deepmind"></use></svg><span class="sc-labname">Google DeepMind</span></th></tr></thead>
-<tbody class="sc-total"><tr><th scope="row"><mark class="ai">Total, out of 8</mark></th><td><span class="sc-total-num">2.5</span></td><td><span class="sc-total-num">2.25</span></td><td><span class="sc-total-num">0.25</span></td></tr></tbody>
+<thead><tr><th scope="col" class="sc-th-ask">Data ask</th><th scope="col" class="sc-th-lab"><svg class="rsi-logo" aria-hidden="true" focusable="false"><use href="#rsi-logo-anthropic"></use></svg><span class="sc-labname">Anthropic</span></th><th scope="col" class="sc-th-lab"><svg class="rsi-logo" aria-hidden="true" focusable="false"><use href="#rsi-logo-openai"></use></svg><span class="sc-labname">OpenAI</span></th><th scope="col" class="sc-th-lab"><svg class="rsi-logo" aria-hidden="true" focusable="false"><use href="#rsi-logo-deepmind"></use></svg><span class="sc-labname">Google DeepMind</span></th></tr></thead>
+<tbody class="sc-total"><tr><th scope="row">Total</th><td><span class="sc-total-num">2.5</span></td><td><span class="sc-total-num">2.25</span></td><td><span class="sc-total-num">0.25</span></td></tr></tbody>
 <tbody class="sc-group"><tr><th scope="colgroup" colspan="4">Capabilities</th></tr></tbody>
 <tbody class="sc-row" id="row-1" data-ask="1"><tr><th scope="row" class="sc-ask"><div class="sc-ask-in"><span class="sc-n" aria-hidden="true">1</span><a class="sc-ask-link" href="#ask-1"><span class="sr">Ask 1: </span><span class="sc-t">Internal-model benchmark scores</span></a></div></th><td class="sc-cell" data-cell="1-anthropic"><span class="sc-score sc-score--q3"><svg class="rsi-pie rsi-pie--q3" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#rsi-pie-3"></use></svg><span class="sc-num">0.75</span><span class="sr"> (0.75 credit, most of it)</span></span></td><td class="sc-cell" data-cell="1-openai"><span class="sc-score sc-score--q1"><svg class="rsi-pie rsi-pie--q1" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#rsi-pie-1"></use></svg><span class="sc-num">0.25</span><span class="sr"> (0.25 credit, a fragment)</span></span></td><td class="sc-cell" data-cell="1-deepmind"><span class="sc-score sc-score--q0"><svg class="rsi-pie rsi-pie--q0" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#rsi-pie-0"></use></svg><span class="sc-num">0</span><span class="sr"> (no credit)</span></span></td></tr></tbody>
 <tbody class="sc-group"><tr><th scope="colgroup" colspan="4">Efficiency</th></tr></tbody>
@@ -52,17 +245,17 @@
 <p class="sc-why">RSI would accelerate capability growth, and the acceleration would show up in internal models before released ones.</p>
 <h3 class="sc-ask-h" id="ask-1-h">1. Internal-model benchmark scores</h3>
 <p class="sc-request">Results on a diverse set of benchmarks for the latest internally deployed models, including unreleased models. Ideally a comprehensive data. Second best is an aggregate such as Epoch’s Capabilities Index (ECI).</p>
-<div class="sc-scores"><div class="sc-scores-item" data-lab="anthropic"><span class="sc-scores-name"><svg class="rsi-logo" aria-hidden="true" focusable="false"><use href="#rsi-logo-anthropic"></use></svg>Anthropic</span><span class="sc-scores-val"><span class="sc-score sc-score--q3"><svg class="rsi-pie rsi-pie--q3" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#rsi-pie-3"></use></svg><span class="sc-num">0.75</span></span><span class="sc-scores-dots"><span class="sc-dot sc-dot--partial" role="img" aria-label="Internal-model benchmarks: partly public" title="Internal-model benchmarks: partly public"></span><span class="sc-dot sc-dot--full" role="img" aria-label="Internal-model aggregate score: public" title="Internal-model aggregate score: public"></span></span></span></div><div class="sc-scores-item" data-lab="openai"><span class="sc-scores-name"><svg class="rsi-logo" aria-hidden="true" focusable="false"><use href="#rsi-logo-openai"></use></svg>OpenAI</span><span class="sc-scores-val"><span class="sc-score sc-score--q1"><svg class="rsi-pie rsi-pie--q1" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#rsi-pie-1"></use></svg><span class="sc-num">0.25</span></span><span class="sc-scores-dots"><span class="sc-dot sc-dot--partial" role="img" aria-label="Internal-model benchmarks: partly public" title="Internal-model benchmarks: partly public"></span><span class="sc-dot sc-dot--missing" role="img" aria-label="Internal-model aggregate score: not public" title="Internal-model aggregate score: not public"></span></span></span></div><div class="sc-scores-item" data-lab="deepmind"><span class="sc-scores-name"><svg class="rsi-logo" aria-hidden="true" focusable="false"><use href="#rsi-logo-deepmind"></use></svg>Google DeepMind</span><span class="sc-scores-val"><span class="sc-score sc-score--q0"><svg class="rsi-pie rsi-pie--q0" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#rsi-pie-0"></use></svg><span class="sc-num">0</span></span><span class="sc-scores-dots"><span class="sc-dot sc-dot--missing" role="img" aria-label="Internal-model benchmarks: not public" title="Internal-model benchmarks: not public"></span><span class="sc-dot sc-dot--missing" role="img" aria-label="Internal-model aggregate score: not public" title="Internal-model aggregate score: not public"></span></span></span></div></div>
-<section class="sc-dp" aria-label="Internal-model benchmarks"><h4><mark class="ai">Internal-model benchmarks</mark></h4><ul class="sc-cos">
-<li class="sc-co sc-co--partial" data-lab="anthropic"><span class="sc-dot sc-dot--partial" role="img" aria-label="Internal-model benchmarks: partly public" title="Internal-model benchmarks: partly public"></span><span class="sc-co-name"><svg class="rsi-logo" aria-hidden="true" focusable="false"><use href="#rsi-logo-anthropic"></use></svg>Anthropic</span><div class="sc-co-body"><p class="sc-ev" id="q-1-anthropic-2"><mark class="ai">Scores on 15 unnamed benchmarks, October model</mark> <a class="sc-src" href="https://metr.org/anthropic-ai-rd-acceleration-assessment-oct-2026.pdf" target="_blank" rel="noopener noreferrer" title="Independent Assessment of AI R&amp;D Acceleration at Anthropic (full public report) (METR, 5 Nov 2026)
+<div class="sc-scores"><div class="sc-scores-item" data-lab="anthropic"><span class="sc-scores-name"><svg class="rsi-logo" aria-hidden="true" focusable="false"><use href="#rsi-logo-anthropic"></use></svg>Anthropic</span><span class="sc-scores-val"><span class="sc-score sc-score--q3"><svg class="rsi-pie rsi-pie--q3" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#rsi-pie-3"></use></svg><span class="sc-num">0.75</span></span><span class="sc-scores-dots"><span class="sc-dot sc-dot--partial" role="img" aria-label="Internal-model benchmark scores: partly public" title="Internal-model benchmark scores: partly public"></span><span class="sc-dot sc-dot--full" role="img" aria-label="Internal-model aggregate score: public" title="Internal-model aggregate score: public"></span></span></span></div><div class="sc-scores-item" data-lab="openai"><span class="sc-scores-name"><svg class="rsi-logo" aria-hidden="true" focusable="false"><use href="#rsi-logo-openai"></use></svg>OpenAI</span><span class="sc-scores-val"><span class="sc-score sc-score--q1"><svg class="rsi-pie rsi-pie--q1" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#rsi-pie-1"></use></svg><span class="sc-num">0.25</span></span><span class="sc-scores-dots"><span class="sc-dot sc-dot--partial" role="img" aria-label="Internal-model benchmark scores: partly public" title="Internal-model benchmark scores: partly public"></span><span class="sc-dot sc-dot--missing" role="img" aria-label="Internal-model aggregate score: not public" title="Internal-model aggregate score: not public"></span></span></span></div><div class="sc-scores-item" data-lab="deepmind"><span class="sc-scores-name"><svg class="rsi-logo" aria-hidden="true" focusable="false"><use href="#rsi-logo-deepmind"></use></svg>Google DeepMind</span><span class="sc-scores-val"><span class="sc-score sc-score--q0"><svg class="rsi-pie rsi-pie--q0" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#rsi-pie-0"></use></svg><span class="sc-num">0</span></span><span class="sc-scores-dots"><span class="sc-dot sc-dot--missing" role="img" aria-label="Internal-model benchmark scores: not public" title="Internal-model benchmark scores: not public"></span><span class="sc-dot sc-dot--missing" role="img" aria-label="Internal-model aggregate score: not public" title="Internal-model aggregate score: not public"></span></span></span></div></div>
+<section class="sc-dp" aria-label="Internal-model benchmark scores"><h4>Internal-model benchmark scores</h4><ul class="sc-cos">
+<li class="sc-co sc-co--partial" data-lab="anthropic"><span class="sc-dot sc-dot--partial" role="img" aria-label="Internal-model benchmark scores: partly public" title="Internal-model benchmark scores: partly public"></span><span class="sc-co-name"><svg class="rsi-logo" aria-hidden="true" focusable="false"><use href="#rsi-logo-anthropic"></use></svg>Anthropic</span><div class="sc-co-body"><p class="sc-ev" id="q-1-anthropic-2"><mark class="ai">Scores on 15 unnamed benchmarks, October model</mark> <a class="sc-src" href="https://metr.org/anthropic-ai-rd-acceleration-assessment-oct-2026.pdf" target="_blank" rel="noopener noreferrer" title="Independent Assessment of AI R&amp;D Acceleration at Anthropic (full public report) (METR, 5 Nov 2026)
 “The highlighted lines represent the 15 benchmarks used for Model 4”
 pp. 31–32"><mark class="ai">METR assessment</mark>, 5 Nov</a></p><p class="sc-partly"><mark class="ai">Partly public:</mark> <mark class="ai">One October model on 15 unnamed benchmarks; none for later models.</mark></p></div></li>
-<li class="sc-co sc-co--partial" data-lab="openai"><span class="sc-dot sc-dot--partial" role="img" aria-label="Internal-model benchmarks: partly public" title="Internal-model benchmarks: partly public"></span><span class="sc-co-name"><svg class="rsi-logo" aria-hidden="true" focusable="false"><use href="#rsi-logo-openai"></use></svg>OpenAI</span><div class="sc-co-body"><p class="sc-ev" id="q-1-openai-1"><mark class="ai">Internal model on one engineering test</mark> <a class="sc-src" href="https://openai.com/index/accelerating-engineering-for-the-physical-world/" target="_blank" rel="noopener noreferrer" title="Accelerating engineering for the physical world (OpenAI, 3 Nov 2026)
+<li class="sc-co sc-co--partial" data-lab="openai"><span class="sc-dot sc-dot--partial" role="img" aria-label="Internal-model benchmark scores: partly public" title="Internal-model benchmark scores: partly public"></span><span class="sc-co-name"><svg class="rsi-logo" aria-hidden="true" focusable="false"><use href="#rsi-logo-openai"></use></svg>OpenAI</span><div class="sc-co-body"><p class="sc-ev" id="q-1-openai-1"><mark class="ai">Internal model on one engineering test</mark> <a class="sc-src" href="https://openai.com/index/accelerating-engineering-for-the-physical-world/" target="_blank" rel="noopener noreferrer" title="Accelerating engineering for the physical world (OpenAI, 3 Nov 2026)
 “A newer internal model achieved an average score of 0.875, compared with 0.594 for GPT‑6 Astra at its highest reasoning setting”
 Measuring progress on engineering tasks"><mark class="ai">Engineering post</mark>, 3 Nov</a></p><p class="sc-ev" id="q-1-openai-2"><mark class="ai">Internal model on antibody docking</mark> <a class="sc-src" href="https://openai.com/index/gpt-6-models-demonstrate-intrinsic-protein-design-capabilities/" target="_blank" rel="noopener noreferrer" title="GPT-6 models demonstrate intrinsic protein-design capabilities (OpenAI, 24 Nov 2026)
 “0.57 for GPT‑6.2, and 0.81 for our latest internal model”
 Antibody–target docking"><mark class="ai">Protein-design post</mark>, 24 Nov</a></p><p class="sc-partly"><mark class="ai">Partly public:</mark> <mark class="ai">Two single tests: an engineering benchmark and antibody docking.</mark></p></div></li>
-<li class="sc-co sc-co--missing" data-lab="deepmind"><span class="sc-dot sc-dot--missing" role="img" aria-label="Internal-model benchmarks: not public" title="Internal-model benchmarks: not public"></span><span class="sc-co-name"><svg class="rsi-logo" aria-hidden="true" focusable="false"><use href="#rsi-logo-deepmind"></use></svg>Google DeepMind</span><div class="sc-co-body"><p class="sc-ev sc-none"><span aria-hidden="true">&#8211;</span><span class="sr">Nothing published</span></p></div></li>
+<li class="sc-co sc-co--missing" data-lab="deepmind"><span class="sc-dot sc-dot--missing" role="img" aria-label="Internal-model benchmark scores: not public" title="Internal-model benchmark scores: not public"></span><span class="sc-co-name"><svg class="rsi-logo" aria-hidden="true" focusable="false"><use href="#rsi-logo-deepmind"></use></svg>Google DeepMind</span><div class="sc-co-body"><p class="sc-ev sc-none"><span aria-hidden="true">&#8211;</span><span class="sr">Nothing published</span></p></div></li>
 </ul></section>
 <section class="sc-dp" aria-label="Internal-model aggregate score"><h4><mark class="ai">Internal-model aggregate score</mark></h4><ul class="sc-cos">
 <li class="sc-co sc-co--full" data-lab="anthropic"><span class="sc-dot sc-dot--full" role="img" aria-label="Internal-model aggregate score: public" title="Internal-model aggregate score: public"></span><span class="sc-co-name"><svg class="rsi-logo" aria-hidden="true" focusable="false"><use href="#rsi-logo-anthropic"></use></svg>Anthropic</span><div class="sc-co-body"><p class="sc-ev" id="q-1-anthropic-1"><mark class="ai">AECI score for an internal model</mark> <a class="sc-src" href="https://www.anthropic.com/claude-fable-5-2-mythos-5-2-system-card" target="_blank" rel="noopener noreferrer" title="Claude Fable 5.2 &amp; Claude Mythos 5.2 System Card (Anthropic, 9 Nov 2026)
@@ -276,7 +469,6 @@ NanoGPT speedrun case"><mark class="ai">Long-horizon safety post</mark>, 20 Jul<
 </article>
 </div>
 </div>
-<footer class="sc-foot"><p class="rsi-colophon"><mark class="ai">Companion to </mark><a href="https://elasticity.institute/how-to-measure-rsi.pdf" target="_blank" rel="noopener"><cite>How to Measure RSI: Eight data asks for frontier AI companies</cite></a>, Elasticity Institute, <mark class="ai">which draws on </mark><a href="https://elasticity.institute/rsi-paper.pdf" target="_blank" rel="noopener">Cunningham et al. (2026)</a>.</p></footer>
 </main>
 <script src="assets/site.js" defer></script>
 </body>
