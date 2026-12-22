@@ -1,0 +1,194 @@
+/* Elasticity's RSI Disclosure Scorecard: the site's stylesheet (copied to website/assets/style.css).
+   One page: the scorecard table on the left, the evidence for the selected ask on the right.
+   Dark follows the reader's system setting; <html data-theme="light|dark"> overrides it. */
+
+/* Type: Source Sans 3, the brief's sans, bundled in assets/fonts (SIL Open Font License) */
+@font-face { font-family: "Source Sans 3"; src: url("fonts/SourceSans3-Regular.otf") format("opentype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Source Sans 3"; src: url("fonts/SourceSans3-RegularIt.otf") format("opentype"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Source Sans 3"; src: url("fonts/SourceSans3-Semibold.otf") format("opentype"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Source Sans 3"; src: url("fonts/SourceSans3-Bold.otf") format("opentype"); font-weight: 700; font-style: normal; font-display: swap; }
+
+:root {
+  --ink: #1b1c1e;
+  --bg: #ffffff;
+  --rule: #e4e5e8;
+  --rule-2: #c9ccd2;
+  --accent: #1f4fa0;          /* the brief's cobalt: links, and the filled part of circles and dots */
+  --accent-fill: #1f4fa0;
+  --sel: #f1f4fa;
+  --hover: #f7f8fb;
+  --hl: #ffec8a;               /* highlighter yellow behind the totals */
+  --rsi-pie-gap: var(--bg);
+  --sans: "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  /* Three text sizes: the page title, each ask's title in the evidence pane, and everything else */
+  --fs: 17px;
+  --fs-h1: 28px;
+  --fs-h2: 22px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ink: #e9e9ea; --bg: #17181a;
+    --rule: #2c2e32; --rule-2: #45484e; --accent: #9db6e8; --accent-fill: #6f93d8;
+    --sel: #1f2633; --hover: #1c2029; --hl: #5c4c10; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --ink: #e9e9ea; --bg: #17181a;
+  --rule: #2c2e32; --rule-2: #45484e; --accent: #9db6e8; --accent-fill: #6f93d8;
+  --sel: #1f2633; --hover: #1c2029; --hl: #5c4c10; color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+/* One text color (--ink), and links in --accent. Every element inherits the body's size unless it is
+   one of the two headings. */
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 var(--fs)/1.45 var(--sans); }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+a:hover { text-decoration-color: currentColor; }
+cite { font-style: italic; }
+b, strong { font-weight: 600; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.rsi-logo { width: 1em; height: 1em; flex: none; fill: currentColor; vertical-align: -0.12em; }
+.rsi-pie { width: 16px; height: 16px; flex: none; color: var(--accent-fill); overflow: visible; }
+.rsi-pie--q0 { color: var(--rule-2); }
+[hidden] { display: none !important; }
+
+.sc-page { max-width: 1440px; margin: 0 auto; padding: 20px 40px 44px; }
+
+/* Masthead -------------------------------------------------------------------------------------- */
+.sc-head { padding-bottom: 10px; margin-bottom: 12px; border-bottom: 2px solid var(--ink); }
+.sc-head h1 { margin: 0; font-size: var(--fs-h1); line-height: 1.15; font-weight: 600; }
+.sc-sub { margin: 4px 0 0; }
+.sc-meta { margin: 0; }
+
+/* Layout: table left, evidence right ------------------------------------------------------------ */
+.sc-layout { display: grid; grid-template-columns: minmax(540px, 1fr) minmax(0, 1.1fr); gap: 0 52px; align-items: start; }
+
+/* Scorecard table --------------------------------------------------------------------------------- */
+.sc-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.sc-table :where(th, td) { padding: 0; font-weight: inherit; text-align: left; vertical-align: top; }
+.sc-col-lab { width: 14%; }
+.sc-table thead th { padding: 0 6px 8px; border-bottom: 1.5px solid var(--ink); vertical-align: bottom; line-height: 1.25; }
+.sc-th-ask { padding-left: 10px !important; font-weight: 600; }
+.sc-th-hint { display: none; font-weight: 400; }
+.sc-explorer .sc-th-hint { display: block; }
+/* Company columns: logos in one row at the top, names under them (Google DeepMind takes two lines) */
+.sc-table thead .sc-th-lab { text-align: center; vertical-align: top; }
+.sc-th-lab .rsi-logo { display: block; width: 19px; height: 19px; margin: 0 auto 4px; color: var(--ink); }
+.sc-labname { display: block; font-weight: 600; line-height: 1.15; }
+.sc-total th, .sc-total td { padding: 6px 6px; border-bottom: 1px solid var(--rule-2); vertical-align: middle; font-weight: 600; }
+.sc-total th { padding-left: 10px; }
+.sc-total td { text-align: center; }
+.sc-total-num { display: inline-block; padding: 1px 8px; border-radius: 3px; background: var(--hl); font-size: var(--fs-h2); line-height: 1.2; }   /* the totals: pane heading size, highlighted */
+.sc-group th { padding: 10px 6px 2px 10px; font-weight: 600; }
+.sc-row th, .sc-row td { border-bottom: 1px solid var(--rule); vertical-align: middle; transition: background-color .12s ease; }
+.sc-ask { padding: 8px 8px 8px 10px; box-shadow: inset 3px 0 0 transparent; }
+.sc-ask-in { display: flex; align-items: baseline; gap: 9px; }
+.sc-ask-link { color: var(--ink); text-decoration: none; }
+.sc-ask-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+.sc-n { flex: none; width: 1.1em; }
+.sc-t { line-height: 1.25; }
+.sc-cell { padding: 8px 4px; text-align: center; }
+.sc-score { display: inline-flex; align-items: center; gap: 6px; }
+
+/* The selected ask, and rows that can be selected */
+.sc-explorer .sc-row { cursor: pointer; }
+.sc-explorer .sc-row:hover th, .sc-explorer .sc-row:hover td { background: var(--hover); }
+.sc-row.is-current th, .sc-row.is-current td { background: var(--sel); }
+.sc-row.is-current .sc-ask { box-shadow: inset 3px 0 0 var(--accent); }
+
+/* Data-point dots: full, half or empty. Hovering names the data point (site.js shows .sc-tip). */
+.sc-dot { position: relative; display: inline-block; flex: none; width: 11px; height: 11px; border-radius: 50%; border: 1.6px solid var(--accent-fill); }
+.sc-dot[data-tip] { cursor: help; }
+.sc-dot[data-tip]::before { content: ""; position: absolute; inset: -4px; }
+.sc-dot--full { background: var(--accent-fill); }
+.sc-dot--partial { background: linear-gradient(90deg, var(--accent-fill) 50%, transparent 50%); }
+.sc-dot--missing { border-color: var(--rule-2); }
+
+/* Key under the table */
+.sc-key { margin-top: 14px; }
+.sc-key p { display: grid; grid-template-columns: 5.6em minmax(0, 1fr); align-items: baseline; margin: 0 0 5px; }
+.sc-key-h { font-weight: 600; }
+.sc-key-items { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 12px; }
+.sc-key-item { display: inline-flex; align-items: center; gap: 6px; }
+.sc-key .rsi-pie { width: 14px; height: 14px; }
+
+/* Evidence pane ---------------------------------------------------------------------------------- */
+.sc-explorer .sc-pane { position: sticky; top: 18px; max-height: calc(100vh - 36px); overflow-y: auto; overscroll-behavior: contain; padding-right: 6px; }
+.sc-detail + .sc-detail { margin-top: 40px; padding-top: 22px; border-top: 2px solid var(--ink); }
+.sc-explorer .sc-detail + .sc-detail { margin-top: 0; padding-top: 0; border-top: 0; }
+/* The brief's section (name and why it matters), then the ask's number, title and request */
+.sc-group-h { margin: 0 0 6px; font-size: var(--fs-h2); line-height: 1.2; font-weight: 600; }
+.sc-detail > p { margin: 0; }
+.sc-detail > .sc-why { margin-bottom: 18px; }
+.sc-ask-h { margin: 0 0 4px; font-size: inherit; line-height: 1.3; font-weight: 600; }
+.sc-detail > .sc-request { margin-bottom: 12px; }
+.sc-scores { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 18px; margin: 0; padding: 9px 0 10px; border-top: 1px solid var(--rule-2); border-bottom: 1px solid var(--rule-2); }
+.sc-scores-name { display: flex; align-items: center; gap: 6px; font-weight: 600; line-height: 1.3; }
+.sc-scores-name .rsi-logo { width: 15px; height: 15px; }
+.sc-scores-val { display: flex; align-items: center; gap: 11px; margin-top: 3px; }
+.sc-scores-dots { display: flex; align-items: center; gap: 7px; }
+.sc-scores-dots .sc-dot { width: 12px; height: 12px; }
+
+/* The data-point name shown on hovering a dot */
+.sc-tip { position: fixed; z-index: 20; max-width: 420px; padding: 3px 9px 4px; border: 1px solid var(--rule-2); border-radius: 3px; background: var(--bg); line-height: 1.35; pointer-events: none; box-shadow: 0 2px 6px rgba(0, 0, 0, .12); }
+.sc-dp { padding: 12px 0 10px; border-bottom: 1px solid var(--rule); }
+.sc-dp h4 { margin: 0 0 8px; font-size: inherit; line-height: 1.3; font-weight: 600; }
+.sc-cos { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.sc-co { display: grid; grid-template-columns: 12px 160px minmax(0, 1fr); gap: 0 10px; align-items: start; }
+.sc-co > .sc-dot { margin-top: 6px; }
+.sc-co-name { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+.sc-co-name .rsi-logo { width: 14px; height: 14px; }
+.sc-ev { margin: 0; }
+.sc-ev + .sc-ev { margin-top: 3px; }
+.sc-src { white-space: nowrap; }
+.sc-partly { margin: 3px 0 0; }
+
+/* Footer */
+.sc-foot { margin-top: 36px; padding-top: 12px; border-top: 1px solid var(--rule); }
+.sc-foot p { margin: 0; }
+
+/* Short screens (e.g. 1280 x 800): a tighter masthead and rows, so all eight asks still fit */
+@media (min-width: 1200px) and (max-height: 760px) {
+  .sc-page { padding-top: 14px; }
+  .sc-head { padding-bottom: 8px; margin-bottom: 8px; }
+  .sc-ask, .sc-cell { padding-top: 6px; padding-bottom: 6px; }
+  .sc-group th { padding-top: 7px; }
+  .sc-th-lab .rsi-logo { margin-bottom: 2px; }
+  .sc-table thead th { padding-bottom: 6px; }
+}
+
+@media (min-width: 1200px) and (max-height: 700px) {
+  .sc-ask, .sc-cell { padding-top: 5px; padding-bottom: 5px; }
+  .sc-group th { padding-top: 5px; }
+  .sc-total th, .sc-total td { padding-top: 3px; padding-bottom: 3px; }
+}
+
+/* Narrower screens: the evidence goes under the table ------------------------------------------- */
+@media (max-width: 1199px) {
+  .sc-layout { grid-template-columns: minmax(0, 1fr); }
+  .sc-explorer .sc-pane { position: static; max-height: none; overflow: visible; padding-right: 0; margin-top: 28px; padding-top: 18px; border-top: 2px solid var(--ink); }
+}
+@media (max-width: 640px) {
+  :root { --fs: 16px; --fs-h1: 24px; --fs-h2: 20px; }
+  .sc-page { padding: 22px 16px 32px; }
+  .sc-col-lab { width: 19%; }
+  .sc-labname { display: none; }
+  .sc-n { width: auto; }
+  .sc-ask { padding-left: 8px; }
+  .sc-cell { padding: 8px 2px; }
+  .sc-score { gap: 4px; }
+  .sc-scores { grid-template-columns: minmax(0, 1fr); gap: 5px; }
+  .sc-scores-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .sc-scores-val { margin-top: 0; }
+  .sc-co { grid-template-columns: 12px minmax(0, 1fr); }
+  .sc-co-body { grid-column: 2; }
+}
+
+/* Print: every ask's evidence, one after another */
+@media print {
+  .sc-explorer .sc-pane { position: static; max-height: none; overflow: visible; }
+  .sc-layout { grid-template-columns: minmax(0, 1fr); }
+  .sc-detail { break-inside: avoid-page; }
+}
