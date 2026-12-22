@@ -29,7 +29,6 @@
   --accent-fill: #1f4fa0;
   --sel: #f1f4fa;
   --hover: #f7f8fb;
-  --sel-line: #bccbe6;         /* outline of the selected row and the evidence panel it opens into */
   --hl: #ffec8a;               /* highlighter yellow behind the totals */
   --rsi-pie-gap: var(--bg);
   --sans: "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
@@ -43,13 +42,13 @@
   :root:not([data-theme="light"]) {
     --ink: #e9e9ea; --bg: #17181a;
     --rule: #2c2e32; --rule-2: #45484e; --accent: #9db6e8; --accent-fill: #6f93d8;
-    --sel: #1f2633; --hover: #1c2029; --sel-line: #3b4a68; --hl: #5c4c10; color-scheme: dark;
+    --sel: #1f2633; --hover: #1c2029; --hl: #5c4c10; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --ink: #e9e9ea; --bg: #17181a;
   --rule: #2c2e32; --rule-2: #45484e; --accent: #9db6e8; --accent-fill: #6f93d8;
-  --sel: #1f2633; --hover: #1c2029; --sel-line: #3b4a68; --hl: #5c4c10; color-scheme: dark;
+  --sel: #1f2633; --hover: #1c2029; --hl: #5c4c10; color-scheme: dark;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -78,7 +77,9 @@ b, strong { font-weight: 600; }
 .sc-meta dd { margin: 0; line-height: 1.3; }
 
 /* Layout: table left, evidence right ------------------------------------------------------------ */
-.sc-layout { position: relative; display: grid; grid-template-columns: minmax(540px, 1fr) minmax(0, 1.1fr); gap: 0 52px; align-items: start; }
+.sc-layout { display: grid; grid-template-columns: minmax(540px, 1fr) minmax(0, 1.1fr); gap: 0 28px; align-items: start; }
+/* A thin line between the two halves. The selected row's highlight runs up to it, toward its evidence. */
+.sc-left { align-self: stretch; padding-right: 28px; border-right: 1px solid var(--rule-2); }
 
 /* Scorecard table --------------------------------------------------------------------------------- */
 .sc-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
@@ -109,8 +110,9 @@ b, strong { font-weight: 600; }
 .sc-explorer .sc-row { cursor: pointer; }
 .sc-explorer .sc-row:hover th, .sc-explorer .sc-row:hover td { background: var(--hover); }
 .sc-row.is-current th, .sc-row.is-current td { background: var(--sel); }
-.sc-row.is-current th, .sc-row.is-current td { border-bottom-color: var(--sel-line); box-shadow: inset 0 1px 0 var(--sel-line); }
-.sc-row.is-current .sc-ask { box-shadow: inset 3px 0 0 var(--accent), inset 0 1px 0 var(--sel-line); }
+.sc-row.is-current td:last-child { position: relative; }
+.sc-row.is-current td:last-child::after { content: ""; position: absolute; left: 100%; top: 0; bottom: 0; width: 28px; background: inherit; }
+.sc-row.is-current .sc-ask { box-shadow: inset 3px 0 0 var(--accent); }
 
 /* Data-point dots: full, half or empty. Hovering names the data point (site.js shows .sc-tip). */
 .sc-dot { position: relative; display: inline-block; flex: none; width: 11px; height: 11px; border-radius: 50%; border: 1.6px solid var(--accent-fill); }
@@ -128,16 +130,8 @@ b, strong { font-weight: 600; }
 .sc-key-item { display: inline-flex; align-items: center; gap: 6px; }
 .sc-key .rsi-pie { width: 14px; height: 14px; }
 
-/* The selected row opens out into the evidence panel: site.js draws this shape across the gap */
-.sc-proj { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
-.sc-proj-fill { fill: var(--sel); }
-.sc-proj-edge { fill: none; stroke: var(--sel-line); stroke-width: 1; }
-
 /* Evidence pane ---------------------------------------------------------------------------------- */
-.sc-pane { padding: 18px 22px 14px; border: 1px solid var(--sel-line); background: var(--sel); }
-.sc-explorer .sc-pane { position: sticky; top: 18px; max-height: calc(100vh - 36px); overflow-y: auto; overscroll-behavior: contain; border-left: 0; }
-.sc-pane .sc-dp { border-bottom-color: var(--rule-2); }
-.sc-pane .sc-dp:last-child { border-bottom: 0; }
+.sc-explorer .sc-pane { position: sticky; top: 18px; max-height: calc(100vh - 36px); overflow-y: auto; overscroll-behavior: contain; padding-right: 6px; }
 .sc-detail + .sc-detail { margin-top: 40px; padding-top: 22px; border-top: 2px solid var(--ink); }
 .sc-explorer .sc-detail + .sc-detail { margin-top: 0; padding-top: 0; border-top: 0; }
 /* The brief's section (name and why it matters), then the ask's number, title and request */
@@ -186,13 +180,13 @@ b, strong { font-weight: 600; }
 /* Narrower screens: the evidence goes under the table ------------------------------------------- */
 @media (max-width: 1199px) {
   .sc-layout { grid-template-columns: minmax(0, 1fr); }
-  .sc-explorer .sc-pane { position: static; max-height: none; overflow: visible; margin-top: 28px; border-left: 1px solid var(--sel-line); }
-  .sc-proj { display: none; }
+  .sc-left { padding-right: 0; border-right: 0; }
+  .sc-row.is-current td:last-child::after { display: none; }
+  .sc-explorer .sc-pane { position: static; max-height: none; overflow: visible; padding-right: 0; margin-top: 28px; padding-top: 18px; border-top: 2px solid var(--ink); }
 }
 @media (max-width: 640px) {
   :root { --fs: 16px; --fs-h1: 24px; --fs-h2: 20px; }
   .sc-page { padding: 22px 16px 32px; }
-  .sc-pane { padding: 14px 14px 10px; }
   .sc-col-lab { width: 19%; }
   .sc-labname { display: none; }
   .sc-n { width: auto; }
@@ -208,10 +202,10 @@ b, strong { font-weight: 600; }
 
 /* Print: every ask's evidence, one after another */
 @media print {
-  .sc-proj { display: none; }
-  .sc-pane { padding: 0; border: 0; background: none; }
   .sc-explorer .sc-pane { position: static; max-height: none; overflow: visible; }
   .sc-layout { grid-template-columns: minmax(0, 1fr); }
+  .sc-left { padding-right: 0; border-right: 0; }
+  .sc-row.is-current td:last-child::after { display: none; }
   .sc-detail { break-inside: avoid-page; }
 }
 </style>
@@ -500,33 +494,6 @@ NanoGPT speedrun case"><mark class="ai">Long-horizon safety post</mark>, 20 Jul<
   var byAsk = {};
   details.forEach(function (d) { byAsk[d.getAttribute('data-ask')] = d; d.removeAttribute('id'); });
 
-  // The shape that opens out from the selected row to the evidence panel, across the gap between them.
-  var layout = document.querySelector('.sc-layout');
-  var NS = 'http://www.w3.org/2000/svg';
-  var proj = document.createElementNS(NS, 'svg');
-  proj.setAttribute('class', 'sc-proj');
-  proj.setAttribute('aria-hidden', 'true');
-  var fill = document.createElementNS(NS, 'path'), edge = document.createElementNS(NS, 'path');
-  fill.setAttribute('class', 'sc-proj-fill');
-  edge.setAttribute('class', 'sc-proj-edge');
-  proj.appendChild(fill);
-  proj.appendChild(edge);
-  layout.appendChild(proj);
-  function project() {
-    if (!wide.matches || !current) return;
-    var o = layout.getBoundingClientRect(), p = pane.getBoundingClientRect();
-    var row = document.getElementById('row-' + current).getBoundingClientRect();
-    var x1 = row.right - o.left, x2 = p.left - o.left;
-    var a = row.top - o.top + 0.5, b = row.bottom - o.top - 0.5;     // the row's outline
-    var c = p.top - o.top + 0.5, d = p.bottom - o.top - 0.5;         // the panel's
-    fill.setAttribute('d', 'M' + x1 + ' ' + a + 'L' + x2 + ' ' + c + 'V' + d + 'L' + x1 + ' ' + b + 'Z');
-    edge.setAttribute('d', 'M' + x1 + ' ' + a + 'L' + x2 + ' ' + c + 'M' + x1 + ' ' + b + 'L' + x2 + ' ' + d);
-  }
-  window.addEventListener('scroll', project, { passive: true });
-  window.addEventListener('resize', project);
-  window.addEventListener('load', project);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(project);
-
   function askFrom(hash) {
     var m = /^#(?:ask|row)-(\d+)(?:-[a-z]+)?$/.exec(hash || '');
     return m && byAsk[m[1]] ? m[1] : null;
@@ -544,7 +511,6 @@ NanoGPT speedrun case"><mark class="ai">Long-horizon safety post</mark>, 20 Jul<
       if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
     });
     if (opts.hash !== false && history.replaceState) history.replaceState(null, '', '#ask-' + n);
-    project();
     if (wide.matches) pane.scrollTop = 0;
     else if (opts.reveal) byAsk[n].scrollIntoView({ block: 'start' });
   }
