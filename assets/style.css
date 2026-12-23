@@ -117,6 +117,11 @@ b, strong { font-weight: 600; }
 .sc-key-item { display: inline-flex; align-items: center; gap: 6px; }
 .sc-key .rsi-pie { width: 14px; height: 14px; }
 
+/* The same key for phones, where it comes before the circles and dots it explains */
+.sc-hint { display: none; }
+.sc-hint p { margin: 0; }
+.sc-hint .sc-key-items { margin-top: 4px; gap: 3px 18px; }
+
 /* Evidence pane ---------------------------------------------------------------------------------- */
 .sc-explorer .sc-pane { position: sticky; top: 18px; max-height: calc(100vh - 36px); overflow-y: auto; padding-right: 6px; }   /* site.js trims the height so the end is always in view */
 .sc-back { display: none; }
@@ -190,6 +195,8 @@ b, strong { font-weight: 600; }
 /* Phones: the scorecard is the front page. Tapping a row opens that ask's evidence in its place, and
    Back (or the phone's own back) returns. site.js sets .sc-open; same width there. */
 @media screen and (max-width: 900px) {
+  .sc-hint { display: block; margin: 0 0 14px; }
+  .sc-key { display: none; }
   .sc-explorer .sc-pane { display: none; margin-top: 0; padding-top: 0; border-top: 0; }
   .sc-explorer.sc-open .sc-pane { display: block; }
   .sc-explorer.sc-open .sc-left { display: none; }
