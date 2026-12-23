@@ -1,7 +1,8 @@
 // Elasticity's RSI Disclosure Scorecard. Shows the evidence for one ask at a time, beside the
 // scorecard table: click a row (or use the arrow keys on a row's link) to switch. The address
 // (#ask-3) follows the selection, so a link can open a particular ask. Without this script the page
-// shows every ask's evidence, one after another.
+// shows every ask's evidence, one after another. On phones the scorecard is the front page: a tap on a
+// row opens that ask's evidence in its place, and the button at the top (or the phone's back) returns.
 (function () {
   var details = Array.prototype.slice.call(document.querySelectorAll('.sc-detail'));
   var rows = Array.prototype.slice.call(document.querySelectorAll('.sc-row'));
@@ -9,11 +10,45 @@
   document.documentElement.classList.add('sc-explorer');
   var pane = document.getElementById('evidence');
   var wide = window.matchMedia('(min-width: 1200px)');   // the two-column layout (see site.css)
+  var phone = window.matchMedia('(max-width: 900px)');   // one view at a time (see site.css)
+  var root = document.documentElement;
+  var back = pane.querySelector('.sc-back');
+  var tableScroll = 0;   // where the reader was on the scorecard
   var current = null;
   // The script shows each ask itself, so the articles give up their ids: otherwise the browser would
   // keep scrolling to the one named in the address (#ask-5) while the page loads.
   var byAsk = {};
   details.forEach(function (d) { byAsk[d.getAttribute('data-ask')] = d; d.removeAttribute('id'); });
+
+  // A small line from the selected row, across the gap, to that ask's title in the evidence pane.
+  var layout = document.querySelector('.sc-layout');
+  var link = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  link.setAttribute('class', 'sc-link');
+  link.setAttribute('aria-hidden', 'true');
+  var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  link.appendChild(path);
+  layout.appendChild(link);
+  function connect() {
+    if (!wide.matches || !current) return;
+    var o = layout.getBoundingClientRect(), p = pane.getBoundingClientRect();
+    var row = document.getElementById('row-' + current).getBoundingClientRect();
+    var h = byAsk[current].querySelector('.sc-ask-h').getBoundingClientRect();
+    var x1 = Math.round(row.right - o.left), x2 = Math.round(p.left - o.left) - 8, mid = Math.round((x1 + x2) / 2);
+    var y1 = Math.round(row.top + row.height / 2 - o.top);
+    // If the title has been scrolled out of the pane, the line stops at the pane's edge
+    var y2 = Math.round(Math.max(p.top + 4, Math.min(h.top + h.height / 2, p.bottom - 4)) - o.top);
+    path.setAttribute('d', 'M' + x1 + ' ' + y1 + 'H' + mid + 'V' + y2 + 'H' + x2);
+  }
+  // The pane ends 18px above the window's bottom edge, wherever it starts, so its last line can be reached.
+  function fit() {
+    pane.style.maxHeight = wide.matches ? Math.max(200, window.innerHeight - Math.max(18, pane.getBoundingClientRect().top) - 18) + 'px' : '';
+    connect();
+  }
+  window.addEventListener('scroll', fit, { passive: true });
+  pane.addEventListener('scroll', connect, { passive: true });
+  window.addEventListener('resize', fit);
+  window.addEventListener('load', fit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 
   function askFrom(hash) {
     var m = /^#(?:ask|row)-(\d+)(?:-[a-z]+)?$/.exec(hash || '');
@@ -33,13 +68,35 @@
     });
     if (opts.hash !== false && history.replaceState) history.replaceState(null, '', '#ask-' + n);
     if (wide.matches) pane.scrollTop = 0;
-    else if (opts.reveal) byAsk[n].scrollIntoView({ block: 'start' });
+    else if (opts.reveal && !phone.matches) byAsk[n].scrollIntoView({ block: 'start' });
+    fit();
   }
+
+  // Phones: swap the scorecard for one ask's evidence, and back.
+  function open(n, linked) {
+    if (!root.classList.contains('sc-open')) tableScroll = window.pageYOffset;
+    select(n, { hash: false });
+    root.classList.add('sc-open');
+    window.scrollTo(0, 0);
+    if (!linked) back.focus({ preventScroll: true });
+  }
+  function close() {
+    if (!root.classList.contains('sc-open')) return;
+    root.classList.remove('sc-open');
+    window.scrollTo(0, tableScroll);
+    document.getElementById('row-' + current).querySelector('.sc-ask-link').focus({ preventScroll: true });
+  }
+  back.addEventListener('click', function () {
+    if (history.state && history.state.fromTable) history.back();   // the handler below closes it
+    else { history.replaceState(null, '', location.pathname + location.search); close(); }
+  });
 
   rows.forEach(function (r, i) {
     r.addEventListener('click', function (e) {
       e.preventDefault();
-      select(r.getAttribute('data-ask'), { reveal: true });
+      var n = r.getAttribute('data-ask');
+      if (phone.matches) { history.pushState({ fromTable: true }, '', '#ask-' + n); open(n); }
+      else select(n, { reveal: true });
     });
     var link = r.querySelector('.sc-ask-link');
     link.addEventListener('keydown', function (e) {
@@ -51,9 +108,11 @@
     });
   });
 
-  window.addEventListener('hashchange', function () {
+  // The address changed: the back or forward button, or an edited link
+  window.addEventListener('popstate', function () {
     var n = askFrom(location.hash);
-    if (n) select(n, { hash: false, reveal: true });
+    if (phone.matches) { if (n) open(n); else close(); }
+    else if (n) select(n, { hash: false, reveal: true });
   });
 
   // Print every ask's evidence.
@@ -91,7 +150,8 @@
   // pane (the browser has already jumped to the anchor); on narrow screens go to the ask's evidence.
   var first = askFrom(location.hash);
   select(first || rows[0].getAttribute('data-ask'), { hash: false });
-  if (first) {
+  if (first && phone.matches) open(first, true);
+  else if (first) {
     var place = function () {
       if (wide.matches) window.scrollTo(0, 0);
       else byAsk[first].scrollIntoView({ block: 'start' });
