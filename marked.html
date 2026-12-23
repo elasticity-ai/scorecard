@@ -130,7 +130,8 @@ b, strong { font-weight: 600; }
 .sc-key .rsi-pie { width: 14px; height: 14px; }
 
 /* Evidence pane ---------------------------------------------------------------------------------- */
-.sc-explorer .sc-pane { position: sticky; top: 18px; max-height: calc(100vh - 36px); overflow-y: auto; overscroll-behavior: contain; padding-right: 6px; }
+.sc-explorer .sc-pane { position: sticky; top: 18px; max-height: calc(100vh - 36px); overflow-y: auto; padding-right: 6px; }   /* site.js trims the height so the end is always in view */
+.sc-back { display: none; }
 .sc-detail + .sc-detail { margin-top: 40px; padding-top: 22px; border-top: 2px solid var(--ink); }
 .sc-explorer .sc-detail + .sc-detail { margin-top: 0; padding-top: 0; border-top: 0; }
 /* The brief's section (name and why it matters), then the ask's number, title and request */
@@ -198,6 +199,22 @@ b, strong { font-weight: 600; }
   .sc-co-body { grid-column: 2; }
 }
 
+/* Phones: the scorecard is the front page. Tapping a row opens that ask's evidence in its place, and
+   Back to scorecard (or the phone's own back) returns. site.js sets .sc-open; same width there. */
+@media screen and (max-width: 900px) {
+  .sc-explorer .sc-pane { display: none; margin-top: 0; padding-top: 0; border-top: 0; }
+  .sc-explorer.sc-open .sc-pane { display: block; }
+  .sc-explorer.sc-open .sc-left { display: none; }
+  .sc-explorer.sc-open .sc-page { padding-top: 0; }
+  .sc-explorer .sc-back { display: block; position: sticky; top: 0; z-index: 5; width: 100%; margin: 0 0 14px; padding: 13px 0 12px; border: 0; border-bottom: 1px solid var(--rule-2); border-radius: 0; background: var(--bg); color: var(--accent); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+  .sc-back:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .sc-explorer .sc-t::after { content: "\00a0\203a"; color: var(--accent); font-weight: 600; }
+  /* No row is selected while the scorecard is showing */
+  .sc-row.is-current th, .sc-row.is-current td { background: none; }
+  .sc-row.is-current .sc-ask { box-shadow: none; }
+  .sc-explorer .sc-row:active th, .sc-explorer .sc-row:active td { background: var(--sel); }
+}
+
 /* Print: every ask's evidence, one after another */
 @media print {
   .sc-explorer .sc-pane { position: static; max-height: none; overflow: visible; }
@@ -243,6 +260,7 @@ b, strong { font-weight: 600; }
 </div>
 </div>
 <div class="sc-pane" id="evidence">
+<button type="button" class="sc-back"><span aria-hidden="true">&#8249;</span> <mark class="ai">Back to scorecard</mark></button>
 <article class="sc-detail" id="ask-1" data-ask="1" aria-labelledby="ask-1-h">
 <h2 class="sc-group-h">Capabilities</h2>
 <p class="sc-why">RSI would accelerate capability growth, and the acceleration would show up in internal models before released ones.</p>
@@ -257,7 +275,7 @@ pp. 31–32">(METR, Nov 2026)</a></p><p class="sc-partly"><mark class="ai">Partl
 “A newer internal model achieved an average score of 0.875, compared with 0.594 for GPT‑6 Astra at its highest reasoning setting”
 Measuring progress on engineering tasks">(OpenAI, Nov 2026)</a></p><p class="sc-ev" id="q-1-openai-2">Internal model on protein modeling and designing benchmarks <a class="sc-src" href="https://openai.com/index/gpt-6-models-demonstrate-intrinsic-protein-design-capabilities/" target="_blank" rel="noopener noreferrer" title="GPT-6 models demonstrate intrinsic protein-design capabilities (OpenAI, 24 Nov 2026)
 “0.57 for GPT‑6.2, and 0.81 for our latest internal model”
-Antibody–target docking">(OpenAI, Nov 2026)</a></p><p class="sc-partly"><mark class="ai">Partly public:</mark> <mark class="ai">Only a few benchmarks on engineering and protein modeling.</mark></p></div></li>
+Antibody–target docking">(OpenAI, Nov 2026)</a></p><p class="sc-partly"><mark class="ai">Partly public:</mark> Only a few benchmarks on engineering and protein modeling.</p></div></li>
 <li class="sc-co sc-co--missing" data-lab="deepmind"><span class="sc-dot sc-dot--missing" role="img" aria-label="Internal-model benchmark scores: not public" title="Internal-model benchmark scores: not public"></span><span class="sc-co-name"><svg class="rsi-logo" aria-hidden="true" focusable="false"><use href="#rsi-logo-deepmind"></use></svg>Google DeepMind</span><div class="sc-co-body"><p class="sc-ev sc-none"><span aria-hidden="true">&#8211;</span><span class="sr">Nothing published</span></p></div></li>
 </ul></section>
 <section class="sc-dp" aria-label="Internal-model aggregate benchmark score"><h4>Internal-model aggregate benchmark score</h4><ul class="sc-cos">
@@ -415,7 +433,7 @@ Our Talent">(Anthropic, Oct 2026)</a></p></div></li>
 <section class="sc-dp" aria-label="Total compensation"><h4>Total compensation</h4><ul class="sc-cos">
 <li class="sc-co sc-co--partial" data-lab="anthropic"><span class="sc-dot sc-dot--partial" role="img" aria-label="Total compensation: partly public" title="Total compensation: partly public"></span><span class="sc-co-name"><svg class="rsi-logo" aria-hidden="true" focusable="false"><use href="#rsi-logo-anthropic"></use></svg>Anthropic</span><div class="sc-co-body"><p class="sc-ev" id="q-7-anthropic-2">Company-wide personnel expense was $3.2 billion in the 2026 H1 <a class="sc-src" href="https://www.sec.gov/Archives/edgar/data/2130357/000162828026067168/anthropicpbc-sx1.htm" target="_blank" rel="noopener noreferrer" title="Form S-1 registration statement (Anthropic, PBC, 26 Oct 2026)
 “Personnel $ 538 $ 3,152”
-MD&amp;A, Personnel table, $ millions, six months ended 30 June 2025 and 2026">(Anthropic, Oct 2026)</a></p><p class="sc-partly"><mark class="ai">Partly public:</mark> <mark class="ai">Company-wide total only without breakdowns by team or role</mark></p></div></li>
+MD&amp;A, Personnel table, $ millions, six months ended 30 June 2025 and 2026">(Anthropic, Oct 2026)</a></p><p class="sc-partly"><mark class="ai">Partly public:</mark> No breakdowns by team or role</p></div></li>
 <li class="sc-co sc-co--missing" data-lab="openai"><span class="sc-dot sc-dot--missing" role="img" aria-label="Total compensation: not public" title="Total compensation: not public"></span><span class="sc-co-name"><svg class="rsi-logo" aria-hidden="true" focusable="false"><use href="#rsi-logo-openai"></use></svg>OpenAI</span><div class="sc-co-body"><p class="sc-ev sc-none"><span aria-hidden="true">&#8211;</span><span class="sr">Nothing published</span></p></div></li>
 <li class="sc-co sc-co--missing" data-lab="deepmind"><span class="sc-dot sc-dot--missing" role="img" aria-label="Total compensation: not public" title="Total compensation: not public"></span><span class="sc-co-name"><svg class="rsi-logo" aria-hidden="true" focusable="false"><use href="#rsi-logo-deepmind"></use></svg>Google DeepMind</span><div class="sc-co-body"><p class="sc-ev sc-none"><span aria-hidden="true">&#8211;</span><span class="sr">Nothing published</span></p></div></li>
 </ul></section>
@@ -424,10 +442,10 @@ MD&amp;A, Personnel table, $ millions, six months ended 30 June 2025 and 2026">(
 “the share of junior-level employees in technical departments at Anthropic slipped from 21% to 14% since early 2025”
 Labor demand at the frontier">(Anthropic, Oct 2026)</a></p><p class="sc-ev" id="q-7-anthropic-4">Share of technical staff fell from 61% in 2025 to 56% <a class="sc-src" href="https://www.anthropic.com/research/employment-at-anthropic" target="_blank" rel="noopener noreferrer" title="How employment is changing at Anthropic (Anthropic Institute, 16 Oct 2026)
 “the overall employment share of technical departments within Anthropic has fallen, from 61% to 56% in the last year”
-Labor demand at the frontier">(Anthropic, Oct 2026)</a></p><p class="sc-partly"><mark class="ai">Partly public:</mark> <mark class="ai">Shares of technical and of junior staff, not counts by team.</mark></p></div></li>
+Labor demand at the frontier">(Anthropic, Oct 2026)</a></p><p class="sc-partly"><mark class="ai">Partly public:</mark> No counts by research area or team.</p></div></li>
 <li class="sc-co sc-co--partial" data-lab="openai"><span class="sc-dot sc-dot--partial" role="img" aria-label="Breakdown by team, function, and seniority: partly public" title="Breakdown by team, function, and seniority: partly public"></span><span class="sc-co-name"><svg class="rsi-logo" aria-hidden="true" focusable="false"><use href="#rsi-logo-openai"></use></svg>OpenAI</span><div class="sc-co-body"><p class="sc-ev" id="q-7-openai-1">Human time devoted to each research area <a class="sc-src" href="https://openai.com/index/research-acceleration-jagged-frontier/" target="_blank" rel="noopener noreferrer" title="Research acceleration: The jagged frontier (OpenAI, 18 Nov 2026)
 “the “research area” we classify here does not correspond to formal reporting lines”
-Where researchers allocate their time">(OpenAI, Nov 2026)</a></p><p class="sc-partly"><mark class="ai">Partly public:</mark> <mark class="ai">Shares of research time by area, not headcount by team.</mark></p></div></li>
+Where researchers allocate their time">(OpenAI, Nov 2026)</a></p><p class="sc-partly"><mark class="ai">Partly public:</mark> No headcount by team or seniority.</p></div></li>
 <li class="sc-co sc-co--missing" data-lab="deepmind"><span class="sc-dot sc-dot--missing" role="img" aria-label="Breakdown by team, function, and seniority: not public" title="Breakdown by team, function, and seniority: not public"></span><span class="sc-co-name"><svg class="rsi-logo" aria-hidden="true" focusable="false"><use href="#rsi-logo-deepmind"></use></svg>Google DeepMind</span><div class="sc-co-body"><p class="sc-ev sc-none"><span aria-hidden="true">&#8211;</span><span class="sr">Nothing published</span></p></div></li>
 </ul></section>
 </article>
@@ -463,7 +481,8 @@ Takeaways (survey of 101 research staff)">(OpenAI, Nov 2026)</a></p></div></li>
 // Elasticity's RSI Disclosure Scorecard. Shows the evidence for one ask at a time, beside the
 // scorecard table: click a row (or use the arrow keys on a row's link) to switch. The address
 // (#ask-3) follows the selection, so a link can open a particular ask. Without this script the page
-// shows every ask's evidence, one after another.
+// shows every ask's evidence, one after another. On phones the scorecard is the front page: a tap on a
+// row opens that ask's evidence in its place, and the button at the top (or the phone's back) returns.
 (function () {
   var details = Array.prototype.slice.call(document.querySelectorAll('.sc-detail'));
   var rows = Array.prototype.slice.call(document.querySelectorAll('.sc-row'));
@@ -471,6 +490,10 @@ Takeaways (survey of 101 research staff)">(OpenAI, Nov 2026)</a></p></div></li>
   document.documentElement.classList.add('sc-explorer');
   var pane = document.getElementById('evidence');
   var wide = window.matchMedia('(min-width: 1200px)');   // the two-column layout (see site.css)
+  var phone = window.matchMedia('(max-width: 900px)');   // one view at a time (see site.css)
+  var root = document.documentElement;
+  var back = pane.querySelector('.sc-back');
+  var tableScroll = 0;   // where the reader was on the scorecard
   var current = null;
   // The script shows each ask itself, so the articles give up their ids: otherwise the browser would
   // keep scrolling to the one named in the address (#ask-5) while the page loads.
@@ -496,11 +519,16 @@ Takeaways (survey of 101 research staff)">(OpenAI, Nov 2026)</a></p></div></li>
     var y2 = Math.round(Math.max(p.top + 4, Math.min(h.top + h.height / 2, p.bottom - 4)) - o.top);
     path.setAttribute('d', 'M' + x1 + ' ' + y1 + 'H' + mid + 'V' + y2 + 'H' + x2);
   }
-  window.addEventListener('scroll', connect, { passive: true });
+  // The pane ends 18px above the window's bottom edge, wherever it starts, so its last line can be reached.
+  function fit() {
+    pane.style.maxHeight = wide.matches ? Math.max(200, window.innerHeight - Math.max(18, pane.getBoundingClientRect().top) - 18) + 'px' : '';
+    connect();
+  }
+  window.addEventListener('scroll', fit, { passive: true });
   pane.addEventListener('scroll', connect, { passive: true });
-  window.addEventListener('resize', connect);
-  window.addEventListener('load', connect);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(connect);
+  window.addEventListener('resize', fit);
+  window.addEventListener('load', fit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 
   function askFrom(hash) {
     var m = /^#(?:ask|row)-(\d+)(?:-[a-z]+)?$/.exec(hash || '');
@@ -520,14 +548,35 @@ Takeaways (survey of 101 research staff)">(OpenAI, Nov 2026)</a></p></div></li>
     });
     if (opts.hash !== false && history.replaceState) history.replaceState(null, '', '#ask-' + n);
     if (wide.matches) pane.scrollTop = 0;
-    else if (opts.reveal) byAsk[n].scrollIntoView({ block: 'start' });
-    connect();
+    else if (opts.reveal && !phone.matches) byAsk[n].scrollIntoView({ block: 'start' });
+    fit();
   }
+
+  // Phones: swap the scorecard for one ask's evidence, and back.
+  function open(n, linked) {
+    if (!root.classList.contains('sc-open')) tableScroll = window.pageYOffset;
+    select(n, { hash: false });
+    root.classList.add('sc-open');
+    window.scrollTo(0, 0);
+    if (!linked) back.focus({ preventScroll: true });
+  }
+  function close() {
+    if (!root.classList.contains('sc-open')) return;
+    root.classList.remove('sc-open');
+    window.scrollTo(0, tableScroll);
+    document.getElementById('row-' + current).querySelector('.sc-ask-link').focus({ preventScroll: true });
+  }
+  back.addEventListener('click', function () {
+    if (history.state && history.state.fromTable) history.back();   // the handler below closes it
+    else { history.replaceState(null, '', location.pathname + location.search); close(); }
+  });
 
   rows.forEach(function (r, i) {
     r.addEventListener('click', function (e) {
       e.preventDefault();
-      select(r.getAttribute('data-ask'), { reveal: true });
+      var n = r.getAttribute('data-ask');
+      if (phone.matches) { history.pushState({ fromTable: true }, '', '#ask-' + n); open(n); }
+      else select(n, { reveal: true });
     });
     var link = r.querySelector('.sc-ask-link');
     link.addEventListener('keydown', function (e) {
@@ -539,9 +588,11 @@ Takeaways (survey of 101 research staff)">(OpenAI, Nov 2026)</a></p></div></li>
     });
   });
 
-  window.addEventListener('hashchange', function () {
+  // The address changed: the back or forward button, or an edited link
+  window.addEventListener('popstate', function () {
     var n = askFrom(location.hash);
-    if (n) select(n, { hash: false, reveal: true });
+    if (phone.matches) { if (n) open(n); else close(); }
+    else if (n) select(n, { hash: false, reveal: true });
   });
 
   // Print every ask's evidence.
@@ -579,7 +630,8 @@ Takeaways (survey of 101 research staff)">(OpenAI, Nov 2026)</a></p></div></li>
   // pane (the browser has already jumped to the anchor); on narrow screens go to the ask's evidence.
   var first = askFrom(location.hash);
   select(first || rows[0].getAttribute('data-ask'), { hash: false });
-  if (first) {
+  if (first && phone.matches) open(first, true);
+  else if (first) {
     var place = function () {
       if (wide.matches) window.scrollTo(0, 0);
       else byAsk[first].scrollIntoView({ block: 'start' });
